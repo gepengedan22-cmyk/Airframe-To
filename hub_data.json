@@ -1,0 +1,234 @@
+{
+  "version": "2.3",
+  "source": "AirFrameTO PWA v2.3 (Built-in + sinkronisasi AviationHubHelper.java)",
+  "running_texts": [
+    "SAFETY FIRST: BACA CHECKLIST & T.O. SEBELUM BERTINDAK.",
+    "SEBUAH TIM YANG HEBAT TIDAK SALING MENJATUHKAN, TETAPI SALING MENGUATKAN.",
+    "KETELITIAN KECIL MENCEGAH MASALAH BESAR.",
+    "DISIPLIN ADALAH KUNCI UTAMA KESELAMATAN PENERBANGAN.",
+    "FOD CHECK: PASTIKAN AREA KERJA & HANGGAR BERSIH DARI BENDA ASING.",
+    "GUNAKAN ALAT SESUAI SPESIFIKASI — JANGAN MEMAKSAKAN TORSI TANPA KUNCI MOMEN.",
+    "ZERO ACCIDENT DIMULAI DARI KEPATUHAN PADA SETIAP LANGKAH PROSEDUR.",
+    "KOMUNIKASI JELAS DI FLIGHT LINE MENGURANGI RISIKO HUMAN ERROR.",
+    "LAPORKAN SETIAP ANOMALI STRUKTUR SEKECIL APA PUN SEBELUM PESAWAT TERBANG.",
+    "VERIFIKASI NOMOR SERI, VARIAN, DAN REVISI T.O. SEBELUM EKSEKUSI.",
+    "PENGENCANGAN BAUT KRITIS WAJIB DIIKUTI SAFETY WIRE YANG RAPI & KENCANG.",
+    "KOROSI ADALAH MUSUH DIAM-DIAM STRUKTUR AIRFRAME — INSPEKSI RUTIN!",
+    "SETIAP TOOL WAJIB DIHITUNG ULANG SEBELUM & SESUDAH PEKERJAAN SELESAI.",
+    "JANGAN PERNAH MENGASUMSIKAN — SELALU PERIKSA ULANG SECARA FISIK.",
+    "KESELAMATAN BUKAN SEKADAR ATURAN, MELAINKAN BUDAYA KERJA KITA.",
+    "C-130 HERCULES • EMB-314 SUPER TUCANO • CASA C-212: SIAP OPERASI!",
+    "KOORDINASI ANTAR DIVISI MENJAGA KESIAPAN ARMADA SKATEK 022.",
+    "DOKUMENTASI YANG AKURAT ADALAH BAGIAN DARI PERAWATAN PESAWAT.",
+    "GUNAKAN APD LENGKAP SAAT BEKERJA DENGAN BAHAN KIMIA, SEALANT & LOGAM.",
+    "PERIKSA TEKANAN BAN, OLEO STRUT, DAN KEBOCORAN HIDROLIK PADA PRE-FLIGHT.",
+    "RETIKET & TANDA INSPEKSI MENJAMIN KEJELASAN STATUS SETIAP KOMPONEN.",
+    "BILA RAGU, HENTIKAN PEKERJAAN DAN KONSULTASIKAN DENGAN INSPEKTOR.",
+    "KEBERSIHAN HANGGAR MENCERMINKAN PROFESIONALISME TEKNISI PENERBANGAN.",
+    "JAGA KESEHATAN & FOKUS — KELELAHAN ADALAH PEMICU UTAMA KESALAHAN.",
+    "T.O. ADALAH PANDUAN TERTINGGI, BUKAN HAFALAN PRIBADI.",
+    "RETAK KECIL HARI INI BISA MENJADI KEGAGALAN STRUKTUR ESOK HARI.",
+    "PATUHI PROSEDUR LOCK-OUT / TAG-OUT SAAT PERAWATAN SISTEM.",
+    "PENGALAMAN MEMBANTU, TETAPI VERIFIKASI PROSEDUR TETAP NOMOR SATU.",
+    "SETIAP PESAWAT YANG KEMBALI DENGAN SELAMAT ADALAH KEBANGGAAN KITA.",
+    "SKATEK 022 AIRFRAME DIVISION — PRESISI, DISIPLIN, PROFESIONAL."
+  ],
+  "categories": [
+    {
+      "id": "fleet",
+      "title": "ARMADA SKATEK 022",
+      "subtitle": "Referensi cepat 3 pesawat utama",
+      "accent": "#38bdf8",
+      "items": [
+        {
+          "id": "fleet-c130",
+          "tag": "ANGKUT BERAT",
+          "title": "C-130 Hercules",
+          "meta": "4× Turboprop • Heavy Tactical Transport",
+          "summary": "Struktur semi-monocoque aluminium alloy, ramp & cargo door belakang hidrolik, wing box utama sebagai tumpuan beban terbang dan pendaratan berat.",
+          "bullets": [
+            "Fokus Airframe: inspeksi korosi wing box, fuselage skin, cargo ramp latch & seal tekanan kabin.",
+            "Panel inspeksi rutin: center wing, stabilizer horizontal/vertikal, landing gear wheel well.",
+            "Perhatikan kesesuaian varian (H / B / J) sebelum merujuk nomor T.O. dan batas torsi."
+          ],
+          "quiz_link": {
+            "label": "Uji Kuis Airframe",
+            "action": "airframe"
+          }
+        },
+        {
+          "id": "fleet-tucano",
+          "tag": "COIN / LATIH",
+          "title": "EMB-314 Super Tucano",
+          "meta": "1× Turboprop PT6A • Tandem Cockpit",
+          "summary": "Pesawat tempur ringan & latih lanjut bermesin turboprop dengan struktur sayap rendah, kanopi ganda, dan hardpoint persenjataan.",
+          "bullets": [
+            "Fokus Airframe: kanopi & mekanisme pengunci, fairing sayap, permukaan kendali (aileron, flap, elevator, rudder).",
+            "Periksa kondisi rivet, sealant area tangki bahan bakar sayap, dan engsel control surface.",
+            "Wajib verifikasi area eject seat & safety pin sebelum bekerja di dekat kokpit."
+          ],
+          "quiz_link": {
+            "label": "Uji Kuis General Aviation",
+            "action": "aviation"
+          }
+        },
+        {
+          "id": "fleet-c212",
+          "tag": "ANGKUT RINGAN",
+          "title": "CASA C-212 Aviocar",
+          "meta": "2× Turboprop • STOL Light Transport",
+          "summary": "Pesawat angkut ringan serbaguna high-wing dengan kemampuan lepas landas/mendarat pendek (STOL) dan fixed landing gear.",
+          "bullets": [
+            "Fokus Airframe: strut & mounting main landing gear, nose gear torque link, ramp belakang, wing strut attachment.",
+            "Cek keretakan halus (fatigue crack) di sekitar bukaan pintu kargo dan jendela kabin.",
+            "Pastikan drain hole tetap bersih untuk mencegah penumpukan air penyebab korosi."
+          ],
+          "quiz_link": {
+            "label": "Uji Kuis Engineering",
+            "action": "engineering"
+          }
+        }
+      ]
+    },
+    {
+      "id": "airframe_ref",
+      "title": "REFERENSI AIRFRAME & ATA",
+      "subtitle": "Kode ATA inti & inspeksi struktur",
+      "accent": "#34d399",
+      "items": [
+        {
+          "id": "ata-51",
+          "tag": "ATA 51–57",
+          "title": "Bab Struktur Utama (Airframe Chapters)",
+          "meta": "Standar pengelompokan manual pesawat",
+          "summary": "Daftar bab ATA paling sering digunakan oleh teknisi Airframe saat menelusuri Technical Order dan IPC.",
+          "bullets": [
+            "ATA 51: Standard Practices & Structures (perbaikan umum, korosi, fastener, NDT).",
+            "ATA 52: Doors (pintu kru, kargo, ramp, hatch darurat).",
+            "ATA 53: Fuselage • ATA 54: Nacelles/Pylons • ATA 55: Stabilizers.",
+            "ATA 56: Windows & Canopy • ATA 57: Wings & Flight Control Surfaces."
+          ]
+        },
+        {
+          "id": "ata-ndt",
+          "tag": "INSPEKSI",
+          "title": "Metode NDT Dasar",
+          "meta": "Non-Destructive Testing pada struktur",
+          "summary": "Pemeriksaan cacat atau retak tanpa merusak komponen pesawat.",
+          "bullets": [
+            "Visual (VT): langkah awal wajib menggunakan senter, cermin inspeksi, dan kaca pembesar.",
+            "Dye Penetrant (PT): mendeteksi retak terbuka di permukaan material non-pori.",
+            "Eddy Current (ET) & Ultrasonic (UT): mendeteksi retak bawah permukaan atau delaminasi komposit.",
+            "Magnetic Particle (MT): khusus material feromagnetik (baja berkekuatan tinggi)."
+          ]
+        },
+        {
+          "id": "ata-corr",
+          "tag": "KOROSI",
+          "title": "Jenis Korosi Umum & Pencegahan",
+          "meta": "Pemeliharaan struktur logam",
+          "summary": "Kenali gejala awal korosi untuk mencegah pelemahan penampang struktur pesawat.",
+          "bullets": [
+            "Surface & Pitting: bintik/cekungan putih (Al) atau cokelat kemerahan (baja).",
+            "Intergranular / Exfoliation: pengelupasan berlapis di sekitar lubang rivet.",
+            "Galvanic: kontak dua logam berbeda di lingkungan lembap — gunakan sealant/primer isolator.",
+            "Pencegahan utama: cuci berkala, jaga drain hole, dan lapisi ulang CPC/primer."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "title": "SAFETY & SHOP PRACTICE",
+      "subtitle": "SOP lapangan, FOD & keselamatan",
+      "accent": "#fbbf24",
+      "items": [
+        {
+          "id": "saf-fod",
+          "tag": "FOD ZERO",
+          "title": "Checklist Pencegahan FOD",
+          "meta": "Foreign Object Debris Control",
+          "summary": "Benda asing sekecil mur atau potongan kawat bisa merusak mesin dan sistem kendali.",
+          "bullets": [
+            "Lakukan Tool Inventory sebelum memulai dan tepat setelah selesai pekerjaan.",
+            "Potongan safety wire langsung dimasukkan ke wadah sampah khusus, jangan dibiarkan jatuh.",
+            "Periksa kantong seragam dan tutup kembali semua panel akses dengan fastener lengkap."
+          ]
+        },
+        {
+          "id": "saf-wire",
+          "tag": "HARDWARE",
+          "title": "Prinsip Safety Wire & Torque",
+          "meta": "Standar penguncian fastener",
+          "summary": "Penguncian positif untuk mencegah baut/mur kendor akibat getaran penerbangan.",
+          "bullets": [
+            "Arah tarikan kawat wajib menarik baut ke arah mengencangkan (positif/tightening).",
+            "Jumlah lilitan umumnya 6–8 twist per inci (sesuaikan T.O. terkait) dengan pigtail ditekuk rapi.",
+            "Kunci torsi harus dalam status kalibrasi aktif dan disetel kembali ke nilai minimum setelah dipakai."
+          ]
+        },
+        {
+          "id": "saf-ppe",
+          "tag": "K3 HANGGAR",
+          "title": "APD & Penanganan Bahan Kimia",
+          "meta": "Sealant, solvent, primer & resin",
+          "summary": "Lindungi diri dari paparan uap kimia, serpihan logam, dan kebisingan turbin.",
+          "bullets": [
+            "Gunakan sarung tangan nitril, kacamata pelindung, dan respirator di area ventilasi terbatas.",
+            "Pastikan tersedia eyewash station dan APAR yang mudah dijangkau.",
+            "Patuhi label SDS/MSDS untuk pencampuran dan pembuangan limbah bahan kimia."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quick_ref",
+      "title": "RUMUS & KONVERSI CEPAT",
+      "subtitle": "Referensi praktis teknisi",
+      "accent": "#c084fc",
+      "items": [
+        {
+          "id": "ref-conv",
+          "tag": "KONVERSI",
+          "title": "Konversi Satuan Penerbangan",
+          "meta": "Torsi, tekanan, panjang & kecepatan",
+          "summary": "Gunakan acuan cepat ini untuk membaca spesifikasi T.O. (imperial vs metrik).",
+          "bullets": [
+            "Torsi: 1 ft-lb = 12 in-lb ≈ 1,356 N·m • 1 N·m ≈ 8,85 in-lb.",
+            "Tekanan: 1 bar ≈ 14,50 psi • 1 psi ≈ 0,0689 bar.",
+            "Panjang: 1 inch = 25,4 mm • 1 ft = 0,3048 m.",
+            "Kecepatan: 1 knot ≈ 1,852 km/jam ≈ 1,151 mph."
+          ]
+        },
+        {
+          "id": "ref-isa",
+          "tag": "ISA",
+          "title": "Standar Atmosfer Internasional (ISA)",
+          "meta": "Permukaan laut (Sea Level)",
+          "summary": "Kondisi acuan untuk performa pesawat, kalibrasi instrumen, dan perhitungan ketinggian.",
+          "bullets": [
+            "Suhu: 15°C (59°F) dengan lapse rate ±1,98°C per 1.000 ft.",
+            "Tekanan: 1013,25 hPa / mbar (29,92 inHg).",
+            "Kerapatan udara (density): 1,225 kg/m³."
+          ]
+        },
+        {
+          "id": "ref-quiz",
+          "tag": "EVALUASI",
+          "title": "Latihan Soal Terpadu (Quiz Center v2.2)",
+          "meta": "254 soal aktif • 7 modul + bonus",
+          "summary": "Uji kembali pemahaman Anda pada materi General Aviation, Airframe, dan Engineering langsung dari Hub Aviasi.",
+          "bullets": [
+            "General Aviation Quiz: 4 mode (Quick, Normal, Challenge, Master).",
+            "Airframe Knowledge: 7 kelompok topik struktur & sistem.",
+            "Engineering Quiz: Propulsi, Navigasi, Kelistrikan, Material & NDT."
+          ],
+          "quiz_link": {
+            "label": "Buka Quiz Center v2.2",
+            "action": "home"
+          }
+        }
+      ]
+    }
+  ]
+}
