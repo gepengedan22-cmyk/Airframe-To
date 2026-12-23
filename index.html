@@ -665,6 +665,75 @@
     color: #bae6fd; font-size: 13px; font-weight: 600; cursor: pointer;
   }
 </style>
+<style id="desktopLayoutStyle">
+  @media (min-width: 900px) and (min-height: 550px) {
+    .modal-bg {
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 20px !important;
+    }
+    .modal-bg .modal {
+      width: min(92vw, 940px) !important;
+      max-width: 940px !important;
+      max-height: 90vh !important;
+    }
+    #pdfModal {
+      padding: 16px !important;
+    }
+    #pdfModal .pdf-modal {
+      width: min(96vw, 1440px) !important;
+      max-width: 1440px !important;
+      height: 94vh !important;
+      max-height: 94vh !important;
+      border-radius: 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+    }
+    #pdfModal .pdf-bar {
+      padding: 10px 14px !important;
+      gap: 10px !important;
+    }
+    #pdfModal .pdf-name {
+      font-size: 14px !important;
+    }
+    #pdfModal .pdf-frame {
+      flex: 1 1 auto !important;
+      width: 100% !important;
+      height: auto !important;
+      min-height: 0 !important;
+    }
+    #driveBrowser {
+      padding: 14px 18px 24px !important;
+    }
+    #driveBrowser .db-crumb {
+      font-size: 13px !important;
+    }
+    #driveBrowser .db-list {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)) !important;
+      gap: 10px !important;
+    }
+    #driveBrowser .db-empty {
+      grid-column: 1 / -1;
+    }
+    #driveBrowser .db-item {
+      padding: 12px 14px !important;
+    }
+    #driveBrowser .db-item:hover {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    #driveBrowser::-webkit-scrollbar,
+    .modal-bg .modal::-webkit-scrollbar {
+      width: 8px;
+    }
+    #driveBrowser::-webkit-scrollbar-thumb,
+    .modal-bg .modal::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 8px;
+    }
+  }
+</style>
 </head>
 <body>
   <div class="bg-layer"></div>
@@ -2672,5 +2741,36 @@
     loadQuizBank(false);
     loadHubData();
   </script>
+<script id="desktopEscScript">
+  if (!window.__desktopEscInstalled) {
+    window.__desktopEscInstalled = true;
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const sm = document.getElementById('searchModal');
+      if (sm && sm.classList.contains('open')) {
+        const cb = sm.querySelector('.close-btn');
+        if (cb) cb.click(); else sm.classList.remove('open');
+        return;
+      }
+      const qb = document.getElementById('pdfQuickBar');
+      if (qb && qb.classList.contains('open')) {
+        qb.classList.remove('open');
+        return;
+      }
+      const pm = document.getElementById('pdfModal');
+      if (pm && pm.classList.contains('open')) {
+        const cp = document.getElementById('closePdf');
+        if (cp) cp.click(); else if (typeof closePdfModal === 'function') closePdfModal();
+        return;
+      }
+      const openOthers = document.querySelectorAll('.modal-bg.open');
+      if (openOthers.length) {
+        const top = openOthers[openOthers.length - 1];
+        const cb = top.querySelector('.close-btn');
+        if (cb) cb.click(); else top.classList.remove('open');
+      }
+    });
+  }
+</script>
 </body>
 </html>
