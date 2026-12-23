@@ -1,4 +1,4 @@
-const CACHE_NAME = 'airframe-pwa-v2.6';
+const CACHE_NAME = 'airframe-pwa-v2.7';
 const CORE_FILES = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const CORE_FILES = [
   './icon-192.png',
   './icon-512.png',
   './to_index.json',
+  './drive_tree.json',
   './quiz_data.json',
   './hub_data.json'
 ];

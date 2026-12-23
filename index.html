@@ -623,6 +623,48 @@
     }
 
   </style>
+<style id="driveBrowserStyle">
+  .pdf-modal { display: flex; flex-direction: column; }
+  .pdf-bar { flex-shrink: 0; }
+  #driveBrowser {
+    display: none; flex: 1 1 auto; min-height: 0; width: 100%; box-sizing: border-box;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: 10px 12px 20px; flex-direction: column; gap: 8px;
+    background: rgba(5, 10, 20, 0.55);
+  }
+  .db-crumb { font-size: 12px; color: rgba(255,255,255,0.72); padding: 2px 4px 2px; line-height: 1.4; word-break: break-word; }
+  .db-filter {
+    width: 100%; box-sizing: border-box; padding: 10px 12px; border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+    color: #eef5ff; font-size: 16px; outline: none; flex-shrink: 0;
+  }
+  .db-filter::placeholder { color: rgba(255,255,255,0.45); }
+  .db-list { display: flex; flex-direction: column; gap: 8px; padding-bottom: 14px; }
+  .db-item {
+    display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box;
+    text-align: left; padding: 11px 12px; border-radius: 13px;
+    border: 1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.07);
+    color: #f4f7fb; font-size: 14px; font-family: inherit; cursor: pointer;
+  }
+  .db-item:active { transform: scale(0.985); background: rgba(255,255,255,0.14); }
+  .db-badge {
+    flex-shrink: 0; min-width: 44px; text-align: center; font-size: 10px; font-weight: 700;
+    letter-spacing: .04em; padding: 5px 6px; border-radius: 8px;
+    background: rgba(148,163,184,0.22); color: #dbeafe;
+  }
+  .db-badge.dir { background: rgba(56,189,248,0.22); color: #7dd3fc; }
+  .db-badge.pdf { background: rgba(248,113,113,0.24); color: #fca5a5; }
+  .db-badge.sheet { background: rgba(74,222,128,0.22); color: #86efac; }
+  .db-badge.apk { background: rgba(250,204,21,0.22); color: #fde047; }
+  .db-name { flex: 1; min-width: 0; line-height: 1.32; word-break: break-word; }
+  .db-arrow { flex-shrink: 0; opacity: .55; font-size: 17px; }
+  .db-empty { padding: 22px 14px; text-align: center; font-size: 13px; color: rgba(255,255,255,0.72); line-height: 1.5; }
+  .db-alt-btn {
+    margin-top: 10px; padding: 9px 14px; border-radius: 10px;
+    border: 1px solid rgba(56,189,248,0.45); background: rgba(56,189,248,0.16);
+    color: #bae6fd; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+</style>
 </head>
 <body>
   <div class="bg-layer"></div>
@@ -889,6 +931,11 @@
         <a class="drive-btn press" id="openDriveExt" href="#" target="_blank" rel="noopener">Buka Drive</a>
       </div>
       <iframe class="pdf-frame" id="pdfFrame" src="about:blank" allow="autoplay"></iframe>
+      <div id="driveBrowser">
+        <div class="db-crumb" id="driveCrumb"></div>
+        <input class="db-filter" id="driveFilter" type="search" placeholder="Filter nama folder / file di sini...">
+        <div class="db-list" id="driveList"></div>
+      </div>
     </div>
   </div>
 
@@ -1250,6 +1297,7 @@
       activeFolderFilter = '';
       const fsBtn = document.getElementById('openFolderSearch');
       if (fsBtn) fsBtn.style.display = 'none';
+      if (typeof resetDriveUiForFile === 'function') resetDriveUiForFile();
       document.getElementById('searchModal').classList.remove('open');
       document.getElementById('pdfName').textContent = title;
       document.getElementById('pdfFrame').src = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/preview';
@@ -1260,6 +1308,7 @@
     function closePdfModal() {
       document.getElementById('pdfModal').classList.remove('open');
       document.getElementById('pdfFrame').src = 'about:blank';
+      if (typeof resetDriveUiOnClose === 'function') resetDriveUiOnClose();
     }
 
     // ---------- Banner Modes & Animation ----------
@@ -1318,31 +1367,257 @@
     document.getElementById('cardAirframe').addEventListener('click', () => showToast('Airframe Division • Skadron Teknik 022'));
 
     var activeFolderFilter = '';
-    const driveFolders = {"tucano": {"title": "SUPER TUCANO (EMB-314)", "id": "19F-Lb6Uv0YMaw4X7oFzfmKrXRyyDdb81"}, "212": {"title": "C-212 (CASA)", "id": "1DSjDsYtpQlK9as0ZYbZ5ssPbGW_NvpXq"}, "130": {"title": "C-130 H (HERCULES)", "id": "1in5bZQjq0RldpWBTRsxXf-WSxWmTI-SP"}};
-    function openDriveFolder(filterKey) {
-      const f = driveFolders[filterKey];
-      if (!f || !f.id) { openSearch(filterKey); return; }
+    var dbTree = null;
+    var dbTreePromise = null;
+    var dbStack = [];
+    var dbPreviewFromFolder = false;
+
+    const dbEl = document.getElementById('driveBrowser');
+    const dbCrumb = document.getElementById('driveCrumb');
+    const dbFilter = document.getElementById('driveFilter');
+    const dbList = document.getElementById('driveList');
+    const pdfFrameEl = document.getElementById('pdfFrame');
+    const pdfNameEl = document.getElementById('pdfName');
+    const driveExtEl = document.getElementById('openDriveExt');
+    const closePdfEl = document.getElementById('closePdf');
+    const fsBtnEl = document.getElementById('openFolderSearch');
+
+    function resetDriveUiForFile() {
+      dbStack = [];
+      dbPreviewFromFolder = false;
+      if (dbEl) dbEl.style.display = 'none';
+      if (pdfFrameEl) pdfFrameEl.style.display = 'block';
+      if (closePdfEl) closePdfEl.textContent = '← Tutup';
+    }
+
+    function resetDriveUiOnClose() {
+      dbStack = [];
+      dbPreviewFromFolder = false;
+      activeFolderFilter = '';
+      if (dbFilter) dbFilter.value = '';
+      if (dbEl) dbEl.style.display = 'none';
+      if (pdfFrameEl) pdfFrameEl.style.display = 'block';
+      if (fsBtnEl) fsBtnEl.style.display = 'none';
+      if (closePdfEl) closePdfEl.textContent = '← Tutup';
+    }
+
+    function showFolderUI() {
+      if (pdfFrameEl) {
+        pdfFrameEl.src = 'about:blank';
+        pdfFrameEl.style.display = 'none';
+      }
+      if (dbEl) dbEl.style.display = 'flex';
+      if (fsBtnEl) fsBtnEl.style.display = 'inline-flex';
+      dbPreviewFromFolder = false;
+    }
+
+    function showFrameUI(title, embedUrl, extUrl, fromFolder) {
+      if (dbEl) dbEl.style.display = 'none';
+      if (pdfFrameEl) {
+        pdfFrameEl.style.display = 'block';
+        pdfFrameEl.src = embedUrl;
+      }
+      if (pdfNameEl) pdfNameEl.textContent = title;
+      if (driveExtEl) driveExtEl.href = extUrl;
+      dbPreviewFromFolder = !!fromFolder;
+      if (fsBtnEl) fsBtnEl.style.display = 'none';
+      if (closePdfEl) closePdfEl.textContent = fromFolder ? '← Kembali' : '← Tutup';
+    }
+
+    async function loadDriveTree() {
+      if (dbTree) return dbTree;
+      if (!dbTreePromise) {
+        dbTreePromise = fetch('./drive_tree.json').then(r => {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        }).then(data => {
+          dbTree = data;
+          return data;
+        }).catch(err => {
+          dbTreePromise = null;
+          throw err;
+        });
+      }
+      return dbTreePromise;
+    }
+
+    function itemBadgeInfo(it) {
+      if (it.k === 'd') return ['DIR', 'dir'];
+      if (it.k === 'gs') return ['SHEET', 'sheet'];
+      if (it.k === 'gd') return ['DOC', 'dir'];
+      if (it.k === 'gp') return ['SLIDE', 'apk'];
+      if (it.k === 'x') return ['LINK', ''];
+      const low = String(it.n || '').toLowerCase();
+      if (low.endsWith('.apk')) return ['APK', 'apk'];
+      if (low.endsWith('.pdf')) return ['PDF', 'pdf'];
+      return ['FILE', ''];
+    }
+
+    function renderDriveFolder(resetScroll) {
+      if (!dbStack.length) return;
+      const cur = dbStack[dbStack.length - 1];
+      if (pdfNameEl) pdfNameEl.textContent = cur.title;
+      if (driveExtEl) driveExtEl.href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(cur.id);
+      if (closePdfEl) closePdfEl.textContent = dbStack.length > 1 ? '← Kembali' : '← Tutup';
+      if (dbCrumb) dbCrumb.textContent = dbStack.map(s => s.title).join(' / ');
+      if (!dbList) return;
+      dbList.innerHTML = '';
+
+      const items = (dbTree && dbTree.folders && dbTree.folders[cur.id]) || null;
+      if (!items) {
+        const box = document.createElement('div');
+        box.className = 'db-empty';
+        box.textContent = 'Isi folder ini belum tersimpan di drive_tree.json.';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'db-alt-btn press';
+        btn.textContent = 'Tampilkan via iframe Drive';
+        btn.addEventListener('click', () => {
+          showFrameUI(
+            cur.title,
+            'https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(cur.id) + '#list',
+            'https://drive.google.com/drive/folders/' + encodeURIComponent(cur.id),
+            true
+          );
+        });
+        box.appendChild(document.createElement('br'));
+        box.appendChild(btn);
+        dbList.appendChild(box);
+        return;
+      }
+
+      const q = (dbFilter ? dbFilter.value : '').trim().toLowerCase();
+      const filtered = q ? items.filter(it => String(it.n || '').toLowerCase().includes(q)) : items;
+
+      if (!filtered.length) {
+        const empty = document.createElement('div');
+        empty.className = 'db-empty';
+        empty.textContent = q ? 'Tidak ada item yang cocok dengan "' + q + '".' : 'Folder ini kosong.';
+        dbList.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(it => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'db-item press';
+        const info = itemBadgeInfo(it);
+
+        const badge = document.createElement('span');
+        badge.className = 'db-badge' + (info[1] ? ' ' + info[1] : '');
+        badge.textContent = info[0];
+
+        const label = document.createElement('span');
+        label.className = 'db-name';
+        label.textContent = it.n || 'Tanpa Nama';
+
+        btn.appendChild(badge);
+        btn.appendChild(label);
+        if (it.k === 'd') {
+          const arr = document.createElement('span');
+          arr.className = 'db-arrow';
+          arr.textContent = '›';
+          btn.appendChild(arr);
+        }
+
+        btn.addEventListener('click', () => {
+          if (it.k === 'd') {
+            dbStack.push({ id: it.id, title: it.n });
+            if (dbFilter) dbFilter.value = '';
+            renderDriveFolder(true);
+          } else if (it.k === 'f') {
+            const viewUrl = 'https://drive.google.com/file/d/' + encodeURIComponent(it.id) + '/view';
+            if (String(it.n || '').toLowerCase().endsWith('.apk')) {
+              window.open(viewUrl, '_blank', 'noopener');
+              if (typeof showToast === 'function') showToast('File APK dibuka di tab baru');
+            } else {
+              showFrameUI(
+                it.n,
+                'https://drive.google.com/file/d/' + encodeURIComponent(it.id) + '/preview',
+                viewUrl,
+                true
+              );
+            }
+          } else if (it.k === 'gs' || it.k === 'gd' || it.k === 'gp') {
+            const gType = it.k === 'gs' ? 'spreadsheets' : (it.k === 'gd' ? 'document' : 'presentation');
+            showFrameUI(
+              it.n,
+              'https://docs.google.com/' + gType + '/d/' + encodeURIComponent(it.id) + '/preview',
+              'https://docs.google.com/' + gType + '/d/' + encodeURIComponent(it.id) + '/edit',
+              true
+            );
+          } else if (it.u) {
+            window.open(it.u, '_blank', 'noopener');
+          }
+        });
+        dbList.appendChild(btn);
+      });
+
+      if (resetScroll && dbEl) dbEl.scrollTop = 0;
+    }
+
+    async function openDriveFolder(filterKey) {
       activeFolderFilter = filterKey;
       document.getElementById('searchModal').classList.remove('open');
-      document.getElementById('pdfName').textContent = f.title;
-      document.getElementById('pdfFrame').src = 'https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(f.id) + '#list';
-      document.getElementById('openDriveExt').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(f.id);
-      const fsBtn = document.getElementById('openFolderSearch');
-      if (fsBtn) fsBtn.style.display = 'inline-flex';
+      showFolderUI();
+      if (dbFilter) dbFilter.value = '';
+      if (dbCrumb) dbCrumb.textContent = '';
+      if (dbList) {
+        dbList.innerHTML = '<div class="db-empty">Memuat daftar folder...</div>';
+      }
       document.getElementById('pdfModal').classList.add('open');
+
+      try {
+        const tree = await loadDriveTree();
+        const root = tree && tree.roots && tree.roots[filterKey];
+        if (!root) {
+          closePdfModal();
+          openSearch(filterKey);
+          return;
+        }
+        dbStack = [{ id: root.id, title: root.title }];
+        renderDriveFolder(true);
+      } catch (e) {
+        if (dbList) {
+          dbList.innerHTML = '<div class="db-empty">Gagal memuat drive_tree.json. Pastikan file sudah ter-upload di GitHub.</div>';
+        }
+      }
     }
-    const folderSearchBtn = document.getElementById('openFolderSearch');
-    if (folderSearchBtn) {
-      folderSearchBtn.addEventListener('click', () => {
+
+    if (dbFilter) {
+      dbFilter.addEventListener('input', () => renderDriveFolder(false));
+    }
+
+    if (closePdfEl) {
+      closePdfEl.addEventListener('click', (e) => {
+        if (dbPreviewFromFolder && dbStack.length > 0) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          showFolderUI();
+          renderDriveFolder(false);
+        } else if (dbStack.length > 1) {
+          e.stopImmediatePropagation();
+          e.preventDefault();
+          dbStack.pop();
+          if (dbFilter) dbFilter.value = '';
+          renderDriveFolder(true);
+        }
+      }, true);
+    }
+
+    if (fsBtnEl) {
+      fsBtnEl.addEventListener('click', () => {
         const key = activeFolderFilter;
         closePdfModal();
         openSearch(key);
       });
     }
+
+    const DRIVE_KEYS = { tucano: 1, '212': 1, '130': 1 };
     document.querySelectorAll('[data-filter]').forEach(el => {
       const key = el.getAttribute('data-filter');
       el.addEventListener('click', () => {
-        if (driveFolders[key]) openDriveFolder(key);
+        if (DRIVE_KEYS[key]) openDriveFolder(key);
         else openSearch(key);
       });
     });
