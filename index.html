@@ -885,6 +885,7 @@
       <div class="pdf-bar">
         <button class="close-btn press" id="closePdf">← Tutup</button>
         <div class="pdf-name" id="pdfName">Dokumen PDF</div>
+        <button class="close-btn press" id="openFolderSearch" type="button" title="Cari di indeks 7.113 PDF" style="display:none;flex-shrink:0;padding:6px 10px;align-items:center;justify-content:center;white-space:nowrap;">Cari</button>
         <a class="drive-btn press" id="openDriveExt" href="#" target="_blank" rel="noopener">Buka Drive</a>
       </div>
       <iframe class="pdf-frame" id="pdfFrame" src="about:blank" allow="autoplay"></iframe>
@@ -1246,6 +1247,9 @@
 
     function openPdfPreview(title, fileId) {
       if (!fileId) { showToast('ID Google Drive tidak ditemukan'); return; }
+      activeFolderFilter = '';
+      const fsBtn = document.getElementById('openFolderSearch');
+      if (fsBtn) fsBtn.style.display = 'none';
       document.getElementById('searchModal').classList.remove('open');
       document.getElementById('pdfName').textContent = title;
       document.getElementById('pdfFrame').src = 'https://drive.google.com/file/d/' + encodeURIComponent(fileId) + '/preview';
@@ -1313,8 +1317,34 @@
     document.getElementById('cardOffline').addEventListener('click', () => showToast('Penyimpanan PDF offline penuh tersedia di APK Android'));
     document.getElementById('cardAirframe').addEventListener('click', () => showToast('Airframe Division • Skadron Teknik 022'));
 
+    var activeFolderFilter = '';
+    const driveFolders = {"tucano": {"title": "SUPER TUCANO (EMB-314)", "id": "19F-Lb6Uv0YMaw4X7oFzfmKrXRyyDdb81"}, "212": {"title": "C-212 (CASA)", "id": "1DSjDsYtpQlK9as0ZYbZ5ssPbGW_NvpXq"}, "130": {"title": "C-130 H (HERCULES)", "id": "1in5bZQjq0RldpWBTRsxXf-WSxWmTI-SP"}};
+    function openDriveFolder(filterKey) {
+      const f = driveFolders[filterKey];
+      if (!f || !f.id) { openSearch(filterKey); return; }
+      activeFolderFilter = filterKey;
+      document.getElementById('searchModal').classList.remove('open');
+      document.getElementById('pdfName').textContent = f.title;
+      document.getElementById('pdfFrame').src = 'https://drive.google.com/embeddedfolderview?id=' + encodeURIComponent(f.id) + '#list';
+      document.getElementById('openDriveExt').href = 'https://drive.google.com/drive/folders/' + encodeURIComponent(f.id);
+      const fsBtn = document.getElementById('openFolderSearch');
+      if (fsBtn) fsBtn.style.display = 'inline-flex';
+      document.getElementById('pdfModal').classList.add('open');
+    }
+    const folderSearchBtn = document.getElementById('openFolderSearch');
+    if (folderSearchBtn) {
+      folderSearchBtn.addEventListener('click', () => {
+        const key = activeFolderFilter;
+        closePdfModal();
+        openSearch(key);
+      });
+    }
     document.querySelectorAll('[data-filter]').forEach(el => {
-      el.addEventListener('click', () => openSearch(el.getAttribute('data-filter')));
+      const key = el.getAttribute('data-filter');
+      el.addEventListener('click', () => {
+        if (driveFolders[key]) openDriveFolder(key);
+        else openSearch(key);
+      });
     });
     document.querySelectorAll('[data-toast]').forEach(el => {
       el.addEventListener('click', () => showToast(el.getAttribute('data-toast')));
