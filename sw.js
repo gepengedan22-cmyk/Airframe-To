@@ -1,4 +1,4 @@
-const CACHE_NAME = 'airframe-pwa-v2.7';
+const CACHE_NAME = 'airframe-pwa-v2.8';
 const CORE_FILES = [
   './',
   './index.html',
